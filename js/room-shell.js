@@ -29,9 +29,9 @@ export function buildRoomShell() {
     muralDark: new THREE.MeshStandardMaterial({ color: 0x526a78, roughness: 0.9, side: THREE.DoubleSide }),
     muralMid: new THREE.MeshStandardMaterial({ color: 0x718691, roughness: 0.9, side: THREE.DoubleSide }),
     muralPale: new THREE.MeshStandardMaterial({ color: 0xa9b4b8, roughness: 0.94, side: THREE.DoubleSide }),
-    exteriorSky: new THREE.MeshStandardMaterial({ color: 0x394b60, roughness: 1, side: THREE.DoubleSide }),
-    exteriorGround: new THREE.MeshStandardMaterial({ color: 0x333c36, roughness: 1, side: THREE.DoubleSide }),
-    foliage: [0x273b35, 0x344c3e, 0x415444, 0x526044, 0x293d3d].map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.98 })),
+    exteriorSky: new THREE.MeshStandardMaterial({ color: 0x456080, emissive: 0x1a2d44, emissiveIntensity: 0.6, roughness: 1, side: THREE.DoubleSide }),
+    exteriorGround: new THREE.MeshStandardMaterial({ color: 0x2c3631, roughness: 1, side: THREE.DoubleSide }),
+    foliage: [0x263f36, 0x325240, 0x3e5c45, 0x4f6847, 0x284342].map(color => new THREE.MeshStandardMaterial({ color, emissive: 0x0b1714, emissiveIntensity: 0.25, roughness: 0.96 })),
   };
 
   function box(name, size, position, material, parent = root, bevel = 0) {
@@ -86,9 +86,9 @@ export function buildRoomShell() {
     return mesh;
   }
 
-  // Continuous subfloor and the 0.8 m ceramic grid, with narrow inset grout joints.
-  box('Floor structural bed', [6.48, 0.16, 7.28], [0, -0.10, 0], mats.wallCore);
-  box('Cream tile grout bed', [6.4, 0.018, 7.2], [0, -0.009, 0], mats.grout);
+  // Continuous subfloor and the 0.8 m ceramic grid; finished tile top sits at Y = 0.000.
+  box('Floor structural bed', [6.48, 0.16, 7.28], [0, -0.115, 0], mats.wallCore);
+  box('Cream tile grout bed', [6.4, 0.020, 7.2], [0, -0.020, 0], mats.grout);
   const tileSize = 0.786;
   const tileGap = 0.014;
   let tileIndex = 0;
@@ -97,17 +97,19 @@ export function buildRoomShell() {
       const x = -3.2 + 0.4 + ix * 0.8;
       const z = -3.6 + 0.4 + iz * 0.8;
       const mesh = box(`Gloss cream ceramic tile ${String(++tileIndex).padStart(2, '0')}`,
-        [tileSize, 0.026, tileSize], [x, 0.012, z], ((ix + iz) % 4 === 0) ? mats.tileAlt : mats.tile);
+        [tileSize, 0.024, tileSize], [x, -0.012, z], ((ix + iz) % 4 === 0) ? mats.tileAlt : mats.tile);
       mesh.userData.tile = true;
       // A faint narrow bevel highlight along tile edges catches broad room reflections.
-      box(`Tile edge highlight ${tileIndex}`, [tileSize - 0.018, 0.003, tileGap * 0.42], [x, 0.026, z - tileSize / 2 + 0.009], mats.plasterLight);
+      box(`Tile edge highlight ${tileIndex}`, [tileSize - 0.018, 0.001, tileGap * 0.42], [x, -0.0002, z - tileSize / 2 + 0.009], mats.plasterLight);
     }
   }
 
-  // Opaque left wall around the tall window and the walnut corner reveal.
+  // Opaque left wall around the tall window (including full header return behind the AC) and walnut reveal.
   box('Left wall rear plaster return', [0.18, 2.9, 0.98], [-3.29, 1.45, -3.11], mats.plaster);
   box('Left wall grey plaster main bay', [0.18, 2.9, 3.57], [-3.29, 1.45, -0.835], mats.plaster);
   box('Left wall front pier', [0.18, 2.9, 1.55], [-3.29, 1.45, 2.825], mats.plaster);
+  box('Left wall upper window header return', [0.18, 0.54, 1.16], [-3.29, 2.63, 1.50], mats.plaster);
+  box('Left window exterior dusk backing', [0.04, 2.50, 1.50], [-3.55, 1.25, 1.50], mats.exteriorSky);
   box('Walnut corner column', [0.22, 2.9, 0.34], [-3.16, 1.45, -2.785], mats.walnut);
   box('Walnut column dark side reveal', [0.035, 2.9, 0.045], [-3.045, 1.45, -2.785], mats.walnutDark);
   for (let y = 0.10; y < 2.88; y += 0.42) {
@@ -123,7 +125,7 @@ export function buildRoomShell() {
   box('Left window outer jamb front', [0.11, 2.39, 0.065], [-3.15, 1.20, 2.08], mats.trim);
   box('Left window outer jamb rear', [0.11, 2.39, 0.065], [-3.15, 1.20, 0.92], mats.trim);
   box('Left window header', [0.11, 0.07, 1.22], [-3.15, 2.365, 1.50], mats.trim);
-  box('Left window sill', [0.19, 0.075, 1.24], [-3.15, 0.035, 1.50], mats.plasterLight);
+  box('Left window sill', [0.19, 0.06, 1.24], [-3.15, 0.03, 1.50], mats.plasterLight);
   box('Left window central mullion', [0.055, 2.27, 0.045], [-3.125, 1.185, 1.50], mats.mullion);
   box('Left window horizontal divider', [0.055, 0.045, 1.10], [-3.125, 1.16, 1.50], mats.mullion);
   // Slim blind slats sit inside the frame and reveal their repeated edges under light.
@@ -153,10 +155,12 @@ export function buildRoomShell() {
   box('Back window sill', [5.55, 0.11, 0.24], [0.425, 0.055, -3.66], mats.plasterLight);
   box('Back window header', [5.55, 0.13, 0.24], [0.425, 2.835, -3.66], mats.plasterLight);
   box('Back glazing plane', [5.50, 2.68, 0.028], [0.425, 1.40, -3.635], mats.glass);
-  // Exterior dusk sky and courtyard planes are set behind the glass, beyond the room bounds.
-  box('Twilight courtyard sky', [5.54, 2.66, 0.025], [0.425, 1.40, -3.93], mats.exteriorSky);
-  box('Dusk courtyard ground', [5.52, 0.52, 2.5], [0.425, 0.05, -5.15], mats.exteriorGround);
-  box('Far courtyard boundary wall', [5.52, 1.10, 0.10], [0.425, 0.58, -6.31], new THREE.MeshStandardMaterial({ color: 0x55554e, roughness: 1 }));
+  // Exterior dusk sky sits BEHIND the courtyard trees, hedges and boundary wall.
+  box('Twilight courtyard sky', [10.6, 5.2, 0.04], [0.425, 2.10, -6.70], mats.exteriorSky);
+  box('Exterior courtyard left wing', [0.06, 5.0, 3.4], [-4.4, 2.0, -5.0], mats.exteriorSky);
+  box('Exterior courtyard right wing', [0.06, 5.0, 3.4], [5.2, 2.0, -5.0], mats.exteriorSky);
+  box('Dusk courtyard ground', [10.0, 0.40, 3.2], [0.425, -0.20, -5.20], mats.exteriorGround);
+  box('Far courtyard boundary wall', [9.8, 1.05, 0.12], [0.425, 0.52, -6.42], new THREE.MeshStandardMaterial({ color: 0x4b4e4a, roughness: 1 }));
   // Tall slender mullions with a strong rhythm visible from both inside and orbiting outside.
   for (let i = 0; i <= 8; i++) {
     const x = -2.325 + i * 0.6875;
@@ -260,11 +264,11 @@ export function buildRoomShell() {
   box('Continuous closed ceiling backing', [6.45, 0.14, 7.25], [0, 2.98, 0], mats.plasterLight);
   box('Ceiling interior white soffit', [6.4, 0.018, 7.2], [0, 2.895, 0], mats.plasterLight);
 
-  // Architectural baseboards cover the wall-floor joints and finish interior corners.
-  box('Left wall skirting', [0.055, 0.12, 7.16], [-3.095, 0.075, 0], mats.plasterLight);
-  box('Right wall skirting', [0.055, 0.12, 7.16], [3.095, 0.075, 0], mats.plasterLight);
-  box('Front wall skirting left', [3.50, 0.12, 0.055], [-1.45, 0.075, 3.495], mats.plasterLight);
-  box('Front wall skirting right', [1.72, 0.12, 0.055], [2.32, 0.075, 3.495], mats.plasterLight);
+  // Architectural baseboards cover the wall-floor joints (resting flush on Y = 0.000).
+  box('Left wall skirting', [0.055, 0.12, 7.16], [-3.095, 0.06, 0], mats.plasterLight);
+  box('Right wall skirting', [0.055, 0.12, 7.16], [3.095, 0.06, 0], mats.plasterLight);
+  box('Front wall skirting left', [3.50, 0.12, 0.055], [-1.45, 0.06, 3.495], mats.plasterLight);
+  box('Front wall skirting right', [1.72, 0.12, 0.055], [2.32, 0.06, 3.495], mats.plasterLight);
 
   root.userData.dimensions = { width: 6.4, depth: 7.2, height: 2.9 };
   return root;

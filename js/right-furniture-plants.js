@@ -74,9 +74,9 @@ export function buildRightFurnitureAndPlants() {
   for (let i = 0; i < 4; i++) {
     const angle = Math.PI / 4 + i * Math.PI / 2;
     const fx = Math.cos(angle) * footRadius, fz = Math.sin(angle) * footRadius;
-    cylinderBetween(table, [fx * 0.48, 0.69, fz * 0.48], [fx, 0.035, fz], 0.026, 0.019, blackMetal, 16, `SplayedBlackTableLeg${i + 1}`);
+    cylinderBetween(table, [fx * 0.48, 0.69, fz * 0.48], [fx, 0.010, fz], 0.026, 0.019, blackMetal, 16, `SplayedBlackTableLeg${i + 1}`);
     const foot = addMesh(table, new THREE.CylinderGeometry(0.022, 0.022, 0.014, 12), rubber, `TableLegFoot${i + 1}`);
-    foot.position.set(fx, 0.012, fz);
+    foot.position.set(fx, 0.007, fz);
   }
 
   // Chair shells are smoothly sampled molded surfaces. Local +Z is the direction a sitter faces.
@@ -141,25 +141,49 @@ export function buildRightFurnitureAndPlants() {
       backPad.position.set(0, 0.735, -0.195);
       backPad.rotation.x = -0.12;
     }
-    // Four tapered, splayed legs; two are timber and two black wire/metal according to the photo mix.
+    // Four tapered, splayed legs resting flush at Y = 0.000; braces connect directly to leg positions.
     const legMaterial = cfg.wood ? woodDark : blackMetal;
     const foot = [
-      [-0.185, 0.02, 0.175, -0.225, 0.455, 0.19],
-      [0.185, 0.02, 0.175, 0.225, 0.455, 0.19],
-      [-0.185, 0.02, -0.15, -0.205, 0.455, -0.145],
-      [0.185, 0.02, -0.15, 0.205, 0.455, -0.145],
+      [-0.185, 0.010, 0.175, -0.225, 0.455, 0.19],
+      [0.185, 0.010, 0.175, 0.225, 0.455, 0.19],
+      [-0.185, 0.010, -0.15, -0.205, 0.455, -0.145],
+      [0.185, 0.010, -0.15, 0.205, 0.455, -0.145],
     ];
+    const legPointAtY = (leg, y) => {
+      const t = (y - leg[1]) / (leg[4] - leg[1]);
+      return [
+        leg[0] + (leg[3] - leg[0]) * t,
+        y,
+        leg[2] + (leg[5] - leg[2]) * t,
+      ];
+    };
     foot.forEach((f, i) => {
       cylinderBetween(chair, [f[0], f[1], f[2]], [f[3], f[4], f[5]], cfg.wood ? 0.014 : 0.012, cfg.wood ? 0.010 : 0.008, legMaterial, 10, `${cfg.name}Leg${i + 1}`);
       const cap = addMesh(chair, new THREE.CylinderGeometry(0.012, 0.012, 0.012, 10), rubber, `${cfg.name}FootCap${i + 1}`);
-      cap.position.set(f[0], 0.012, f[2]);
+      cap.position.set(f[0], 0.006, f[2]);
     });
-    // Visible cross braces make the wire base read as a real Eames-era molded chair base.
+    // Structural braces terminate directly inside the leg shafts at matching height.
     if (!cfg.wood) {
-      cylinderBetween(chair, [-0.17, 0.20, 0.015], [0.17, 0.20, 0.015], 0.008, 0.008, blackMetal, 8, `${cfg.name}CrossBrace`);
-      cylinderBetween(chair, [-0.17, 0.20, -0.08], [0.17, 0.20, -0.08], 0.007, 0.007, blackMetal, 8, `${cfg.name}RearBrace`);
+      const yB = 0.20;
+      const fl = legPointAtY(foot[0], yB);
+      const fr = legPointAtY(foot[1], yB);
+      const rl = legPointAtY(foot[2], yB);
+      const rr = legPointAtY(foot[3], yB);
+      cylinderBetween(chair, fl, rl, 0.0065, 0.0065, blackMetal, 8, `${cfg.name}LeftSideBrace`);
+      cylinderBetween(chair, fr, rr, 0.0065, 0.0065, blackMetal, 8, `${cfg.name}RightSideBrace`);
+      cylinderBetween(chair, fl, rr, 0.0065, 0.0065, blackMetal, 8, `${cfg.name}DiagBraceA`);
+      cylinderBetween(chair, fr, rl, 0.0065, 0.0065, blackMetal, 8, `${cfg.name}DiagBraceB`);
     } else {
-      cylinderBetween(chair, [-0.18, 0.23, -0.02], [0.18, 0.23, -0.02], 0.009, 0.009, woodDark, 8, `${cfg.name}TimberStretcher`);
+      const yB = 0.22;
+      const fl = legPointAtY(foot[0], yB);
+      const fr = legPointAtY(foot[1], yB);
+      const rl = legPointAtY(foot[2], yB);
+      const rr = legPointAtY(foot[3], yB);
+      const midL = [(fl[0] + rl[0]) * 0.5, yB, (fl[2] + rl[2]) * 0.5];
+      const midR = [(fr[0] + rr[0]) * 0.5, yB, (fr[2] + rr[2]) * 0.5];
+      cylinderBetween(chair, fl, rl, 0.0085, 0.0085, woodDark, 8, `${cfg.name}LeftStretcher`);
+      cylinderBetween(chair, fr, rr, 0.0085, 0.0085, woodDark, 8, `${cfg.name}RightStretcher`);
+      cylinderBetween(chair, midL, midR, 0.0085, 0.0085, woodDark, 8, `${cfg.name}CenterStretcher`);
     }
   });
 
@@ -172,14 +196,21 @@ export function buildRightFurnitureAndPlants() {
   stoolTop.position.y = 0.455;
   const stoolEdge = addMesh(stool, new THREE.CylinderGeometry(0.24, 0.24, 0.018, 48), woodDark, 'StoolSeatEdge');
   stoolEdge.position.y = 0.426;
+  const stoolLegPts = [];
   for (let i = 0; i < 3; i++) {
     const a = i * Math.PI * 2 / 3 + Math.PI / 6;
     const x = Math.cos(a) * 0.145, z = Math.sin(a) * 0.145;
-    cylinderBetween(stool, [x, 0.025, z], [x * 0.72, 0.425, z * 0.72], 0.022, 0.018, woodDark, 12, `StoolLeg${i + 1}`);
+    const bot = [x, 0.010, z];
+    const top = [x * 0.72, 0.425, z * 0.72];
+    cylinderBetween(stool, bot, top, 0.022, 0.018, woodDark, 12, `StoolLeg${i + 1}`);
     const cap = addMesh(stool, new THREE.CylinderGeometry(0.023, 0.023, 0.014, 12), rubber, `StoolFoot${i + 1}`);
-    cap.position.set(x, 0.012, z);
+    cap.position.set(x, 0.007, z);
+    const t = (0.19 - bot[1]) / (top[1] - bot[1]);
+    stoolLegPts.push([bot[0] + (top[0] - bot[0]) * t, 0.19, bot[2] + (top[2] - bot[2]) * t]);
   }
-  cylinderBetween(stool, [-0.13, 0.19, 0], [0.13, 0.19, 0], 0.012, 0.012, woodDark, 10, 'StoolLowerStretcher');
+  for (let i = 0; i < 3; i++) {
+    cylinderBetween(stool, stoolLegPts[i], stoolLegPts[(i + 1) % 3], 0.011, 0.011, woodDark, 10, `StoolLowerStretcher${i + 1}`);
+  }
 
   // Planters have ceramic pots, visible soil, branching stems and individually sculpted leaves.
   const potMat = new THREE.MeshStandardMaterial({ color: 0x9b6946, roughness: 0.78 });
@@ -227,42 +258,46 @@ export function buildRightFurnitureAndPlants() {
   const plantSpecs = [
     { name: 'FrontLeftCornerPlant', x: -2.92, z: 2.08, pot: 0.29, h: 1.18, spread: 0.49, count: 15, style: 'broad' },
     { name: 'BackLeftCornerPlant', x: -2.88, z: -3.18, pot: 0.28, h: 1.20, spread: 0.46, count: 14, style: 'broad' },
-    { name: 'ForegroundLeftFramingPlant', x: 1.10, z: 2.70, pot: 0.24, h: 0.92, spread: 0.67, count: 13, style: 'arch' },
-    { name: 'ForegroundRightFramingPlant', x: 2.42, z: 2.05, pot: 0.25, h: 0.94, spread: 0.66, count: 13, style: 'arch' },
+    { name: 'ForegroundLeftFramingPlant', x: 0.36, z: 2.86, pot: 0.20, h: 0.56, spread: 0.32, count: 10, style: 'arch' },
+    { name: 'ForegroundRightFramingPlant', x: 2.42, z: 2.28, pot: 0.20, h: 0.56, spread: 0.32, count: 10, style: 'arch' },
   ];
   plantSpecs.forEach((spec, pi) => {
     const plant = new THREE.Group();
     plant.name = spec.name;
     plant.position.set(spec.x, 0, spec.z);
     root.add(plant);
-    const pot = addMesh(plant, new THREE.CylinderGeometry(spec.pot * 0.78, spec.pot * 0.62, 0.31, 32, 1, false), potMat, `${spec.name}TaperedPot`);
-    pot.position.y = 0.155;
-    const rim = addMesh(plant, new THREE.CylinderGeometry(spec.pot * 0.86, spec.pot * 0.78, 0.045, 32), potLipMat, `${spec.name}PotRim`);
-    rim.position.y = 0.31;
+    const potH = spec.style === 'arch' ? 0.24 : 0.31;
+    const pot = addMesh(plant, new THREE.CylinderGeometry(spec.pot * 0.78, spec.pot * 0.62, potH, 32, 1, false), potMat, `${spec.name}TaperedPot`);
+    pot.position.y = potH * 0.5;
+    const rim = addMesh(plant, new THREE.CylinderGeometry(spec.pot * 0.86, spec.pot * 0.78, 0.04, 32), potLipMat, `${spec.name}PotRim`);
+    rim.position.y = potH;
     const soil = addMesh(plant, new THREE.CylinderGeometry(spec.pot * 0.76, spec.pot * 0.76, 0.014, 32), soilMat, `${spec.name}Soil`);
-    soil.position.y = 0.335;
-    const baseY = 0.338;
-    const stemCount = spec.style === 'arch' ? 5 : 6;
+    soil.position.y = potH + 0.022;
+    const baseY = potH + 0.025;
+    const stemCount = spec.style === 'arch' ? 4 : 6;
     for (let s = 0; s < stemCount; s++) {
       const a = s * Math.PI * 2 / stemCount + pi * 0.23;
-      const rad = spec.style === 'arch' ? 0.13 : 0.10;
-      const topY = spec.h * (0.61 + (s % 3) * 0.12);
-      cylinderBetween(plant, [Math.cos(a) * 0.035, baseY, Math.sin(a) * 0.035], [Math.cos(a) * rad * 0.52, topY, Math.sin(a) * rad * 0.52], 0.009, 0.0045, stemMat, 7, `${spec.name}Stem${s + 1}`);
+      const rad = spec.style === 'arch' ? 0.09 : 0.10;
+      const topY = spec.h * (0.58 + (s % 3) * 0.10);
+      cylinderBetween(plant, [Math.cos(a) * 0.03, baseY, Math.sin(a) * 0.03], [Math.cos(a) * rad * 0.52, topY, Math.sin(a) * rad * 0.52], 0.008, 0.004, stemMat, 7, `${spec.name}Stem${s + 1}`);
     }
     for (let k = 0; k < spec.count; k++) {
       const a = (k / spec.count) * Math.PI * 2 + pi * 0.41;
       const tier = (k % 4) / 3;
       const arch = spec.style === 'arch';
-      const leafLength = arch ? 0.48 + 0.20 * ((k * 7) % 5) / 4 : 0.42 + 0.29 * ((k * 5) % 7) / 6;
-      const leafWidth = arch ? 0.055 + 0.018 * ((k + 1) % 3) : 0.078 + 0.026 * ((k + 2) % 4);
-      const y = baseY + (arch ? 0.04 + tier * 0.14 : 0.06 + tier * 0.24);
-      const lean = spec.spread * (arch ? (0.76 + 0.21 * tier) : (0.42 + 0.37 * tier));
-      makeLeaf(plant, [Math.cos(a) * 0.045, y, Math.sin(a) * 0.045], a, leafLength, leafWidth, lean, leafMats[(k + pi) % leafMats.length], `${spec.name}SculptedLeaf${k + 1}`);
+      const leafLength = arch ? 0.24 + 0.11 * ((k * 7) % 5) / 4 : 0.42 + 0.29 * ((k * 5) % 7) / 6;
+      const leafWidth = arch ? 0.036 + 0.012 * ((k + 1) % 3) : 0.078 + 0.026 * ((k + 2) % 4);
+      const y = baseY + (arch ? 0.02 + tier * 0.08 : 0.06 + tier * 0.24);
+      const lean = spec.spread * (arch ? (0.68 + 0.22 * tier) : (0.42 + 0.37 * tier));
+      makeLeaf(plant, [Math.cos(a) * 0.035, y, Math.sin(a) * 0.035], a, leafLength, leafWidth, lean, leafMats[(k + pi) % leafMats.length], `${spec.name}SculptedLeaf${k + 1}`);
     }
     // A few shorter, inner leaves fill the crown and conceal the stem junctions naturally.
-    for (let k = 0; k < 5; k++) {
-      const a = k * Math.PI * 2 / 5 + pi * 0.67;
-      makeLeaf(plant, [Math.cos(a) * 0.025, baseY + 0.12, Math.sin(a) * 0.025], a, spec.h * 0.72, 0.07, 0.13, leafMats[(k + 2) % leafMats.length], `${spec.name}CrownLeaf${k + 1}`);
+    const crownCount = spec.style === 'arch' ? 3 : 5;
+    for (let k = 0; k < crownCount; k++) {
+      const a = k * Math.PI * 2 / crownCount + pi * 0.67;
+      const crownLen = spec.style === 'arch' ? spec.h * 0.48 : spec.h * 0.72;
+      const crownW = spec.style === 'arch' ? 0.042 : 0.07;
+      makeLeaf(plant, [Math.cos(a) * 0.02, baseY + 0.08, Math.sin(a) * 0.02], a, crownLen, crownW, 0.11, leafMats[(k + 2) % leafMats.length], `${spec.name}CrownLeaf${k + 1}`);
     }
   });
 

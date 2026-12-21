@@ -44,15 +44,15 @@ function addTable(parent) {
   table.position.set(-1.6, 0, -0.5);
   parent.add(table);
 
-  // The slab is exactly 1.20 x 4.10 m, with its finished top at Y=.750.
-  box(table, [1.2, 0.04, 4.1], [0, 0.73, 0], oak, 'Solid honey oak tabletop');
-  box(table, [1.196, 0.004, 4.096], [0, 0.751, 0], oakLight, 'Oak top finish');
+  // The slab is exactly 1.20 x 4.10 m, with its finished top at exact Y = 0.750.
+  box(table, [1.2, 0.04, 4.1], [0, 0.728, 0], oak, 'Solid honey oak tabletop');
+  box(table, [1.196, 0.002, 4.096], [0, 0.749, 0], oakLight, 'Oak top finish');
   // Narrow, darker edge band makes the 40 mm slab and its perimeter legible.
   for (const x of [-0.598, 0.598]) {
-    box(table, [0.004, 0.036, 4.075], [x, 0.73, 0], oakDark, 'Long edge grain band');
+    box(table, [0.004, 0.036, 4.075], [x, 0.728, 0], oakDark, 'Long edge grain band');
   }
   for (const z of [-2.048, 2.048]) {
-    box(table, [1.18, 0.036, 0.004], [0, 0.73, z], oakDark, 'End grain band');
+    box(table, [1.18, 0.036, 0.004], [0, 0.728, z], oakDark, 'End grain band');
   }
 
   // Fine, gently wandering grain ribbons run along the tabletop length. Their
@@ -69,7 +69,7 @@ function addTable(parent) {
       const z = -1.99 + j * (3.98 / 32);
       const u = j / 32;
       const x = x0 + drift * (u - 0.5) + Math.sin(u * Math.PI * 4 + phase) * waviness;
-      pts.push([x, 0.7532 + (i % 3) * 0.00015, z]);
+      pts.push([x, 0.7504 + (i % 3) * 0.00012, z]);
     }
     const mat = i % 4 === 0 ? oakDark : (i % 3 === 0 ? oakLight : oak);
     const grainMat = new THREE.MeshStandardMaterial({
@@ -88,7 +88,7 @@ function addTable(parent) {
       for (let j = 0; j <= 48; j++) {
         const a = j / 48 * Math.PI * 2;
         const k = 1 - ring * 0.22;
-        pts.push([cx + Math.cos(a) * rx * k, 0.7538 + ring * 0.0001, cz + Math.sin(a) * rz * k]);
+        pts.push([cx + Math.cos(a) * rx * k, 0.7506 + ring * 0.0001, cz + Math.sin(a) * rz * k]);
       }
       const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), true);
       const knot = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.0008, 4, true), new THREE.MeshStandardMaterial({ color: 0x94683e, roughness: 0.8, transparent: true, opacity: 0.4 }));
@@ -102,7 +102,7 @@ function addTable(parent) {
     const legZ = z;
     const halfSpan = 0.49;
     for (const x of [-halfSpan, halfSpan]) {
-      box(table, [0.052, 0.665, 0.058], [x, 0.3775, legZ], steel, 'White H-frame upright');
+      box(table, [0.052, 0.680, 0.058], [x, 0.358, legZ], steel, 'White H-frame upright');
       // Small rectangular mounting plate beneath the top, with visible bolts.
       box(table, [0.105, 0.012, 0.11], [x, 0.695, legZ], steel, 'Table leg mounting plate');
       for (const dx of [-0.031, 0.031]) {
@@ -112,7 +112,7 @@ function addTable(parent) {
         bolt.name = 'Mounting plate bolt';
         table.add(bolt);
       }
-      box(table, [0.066, 0.018, 0.078], [x, 0.018, legZ], blackSteel, 'Protective floor glide');
+      box(table, [0.066, 0.018, 0.078], [x, 0.009, legZ], blackSteel, 'Protective floor glide');
     }
     // Cross rails form the characteristic rigid H profile viewed from the ends.
     box(table, [0.98, 0.046, 0.055], [0, 0.365, legZ], steel, 'H-frame cross rail');
@@ -124,8 +124,8 @@ function roundedSeat(parent) {
   const seat = new THREE.Group();
   seat.name = 'Tailored black padded seat';
   parent.add(seat);
-  // Cushion uses a gently domed central pad with a softened layered perimeter.
-  box(seat, [0.485, 0.052, 0.435], [0, 0.455, 0], upholstery, 'Seat cushion base');
+  // Cushion uses a gently domed central pad with finished top at Y = 0.485.
+  box(seat, [0.485, 0.048, 0.435], [0, 0.448, 0], upholstery, 'Seat cushion base');
   const shape = new THREE.Shape();
   const w = 0.235, d = 0.207, r = 0.055;
   shape.moveTo(-w + r, -d);
@@ -133,19 +133,19 @@ function roundedSeat(parent) {
   shape.lineTo(w, d - r); shape.quadraticCurveTo(w, d, w - r, d);
   shape.lineTo(-w + r, d); shape.quadraticCurveTo(-w, d, -w, d - r);
   shape.lineTo(-w, -d + r); shape.quadraticCurveTo(-w, -d, -w + r, -d);
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.046, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.012, bevelThickness: 0.012, curveSegments: 8 });
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.042, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.010, bevelThickness: 0.010, curveSegments: 8 });
   geo.rotateX(-Math.PI / 2);
-  // Shape x/y became x/z; extrusion is now vertical and centred on the cushion.
+  // Shape x/y became x/z; extrusion is now vertical and finishes at Y = 0.485.
   const pad = new THREE.Mesh(geo, upholstery);
-  pad.position.set(0, 0.431, 0);
+  pad.position.set(0, 0.433, 0);
   pad.name = 'Rounded upholstered seat pad';
   pad.castShadow = true; pad.receiveShadow = true;
   seat.add(pad);
   // Perimeter piping and three subtle stitched channels.
-  const outline = [[-0.18,0.493,-0.196], [0.18,0.493,-0.196], [0.224,0.493,-0.15], [0.224,0.493,0.15], [0.18,0.493,0.196], [-0.18,0.493,0.196], [-0.224,0.493,0.15], [-0.224,0.493,-0.15], [-0.18,0.493,-0.196]];
+  const outline = [[-0.18,0.486,-0.196], [0.18,0.486,-0.196], [0.224,0.486,-0.15], [0.224,0.486,0.15], [0.18,0.486,0.196], [-0.18,0.486,0.196], [-0.224,0.486,0.15], [-0.224,0.486,-0.15], [-0.18,0.486,-0.196]];
   tube(seat, outline, 0.003, seamMaterial, 'Seat piping', 48);
   for (const x of [-0.105, 0, 0.105]) {
-    tube(seat, [[x,0.499,-0.14],[x+0.002,0.5,0],[x,0.499,0.14]], 0.0012, seamMaterial, 'Seat stitch', 16);
+    tube(seat, [[x,0.486,-0.14],[x+0.002,0.487,0],[x,0.486,0.14]], 0.0012, seamMaterial, 'Seat stitch', 16);
   }
 }
 
@@ -227,17 +227,17 @@ function addChair(parent, name, x, z, rotationY) {
   for (const side of [-1, 1]) {
     const sx = side * 0.235;
     const profile = [
-      [sx,0.018,0.235], [sx,0.018,-0.285], [sx,0.03,-0.345],
+      [sx,0.011,0.235], [sx,0.011,-0.285], [sx,0.025,-0.345],
       [sx,0.075,-0.37], [sx,0.105,-0.345], [sx,0.105,0.19],
-      [sx,0.13,0.255], [sx,0.30,0.255], [sx,0.465,0.22],
-      [sx,0.515,0.19], [sx,0.73,0.168], [sx,0.91,0.145]
+      [sx,0.13,0.255], [sx,0.30,0.255], [sx,0.455,0.21],
+      [sx,0.465,0.12]
     ];
     tube(chair, profile, 0.011, blackSteel, 'Continuous black sled tube', 72);
-    // Low contact pads at all four ends prevent metal-on-floor appearance.
-    for (const zEnd of [-0.35, 0.235]) {
+    // Low contact pads at all four ends rest cleanly on the Y = 0.000 floor.
+    for (const zEnd of [-0.345, 0.235]) {
       const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.052, 12), upholstery);
       cap.rotation.x = Math.PI / 2;
-      cap.position.set(sx, 0.02, zEnd);
+      cap.position.set(sx, 0.014, zEnd);
       cap.name = 'Sled tube floor cap';
       chair.add(cap);
     }
@@ -270,15 +270,17 @@ export function buildConferenceFurniture() {
   const group = new THREE.Group();
   group.name = 'ConferenceFurniture';
   addTable(group);
-  // Far-side positions face the tabletop toward +X; the near side faces -X.
+  // Redistributed 8 chairs covering BOTH long sides (3+3) and BOTH ends (E1 far, E2 near).
+  // Far-side positions face the tabletop toward +X (F1 occupied by the seated man).
   addChair(group, 'F1', -2.56, 0.75, Math.PI / 2);
-  addChair(group, 'F2', -2.54, -0.15, Math.PI / 2);
-  addChair(group, 'F3', -2.54, -1.05, Math.PI / 2);
-  addChair(group, 'F4', -2.54, -1.95, Math.PI / 2);
-  addChair(group, 'N1', -0.68, 0.45, -Math.PI / 2);
-  addChair(group, 'N2', -0.68, -0.38, -Math.PI / 2);
-  addChair(group, 'N3', -0.68, -1.20, -Math.PI / 2);
-  addChair(group, 'N4', -0.68, -2.02, -Math.PI / 2);
-  addChair(group, 'E1', -1.60, -2.86, 0);
+  addChair(group, 'F2', -2.54, -0.50, Math.PI / 2);
+  addChair(group, 'F3', -2.54, -1.75, Math.PI / 2);
+  // Near-side positions face the tabletop toward -X.
+  addChair(group, 'N1', -0.68, 0.55, -Math.PI / 2);
+  addChair(group, 'N2', -0.68, -0.60, -Math.PI / 2);
+  addChair(group, 'N3', -0.68, -1.75, -Math.PI / 2);
+  // Both table ends covered cleanly: far end faces +Z, near end faces -Z.
+  addChair(group, 'E1', -1.60, -2.84, 0);
+  addChair(group, 'E2', -1.60, 1.84, Math.PI);
   return group;
 }

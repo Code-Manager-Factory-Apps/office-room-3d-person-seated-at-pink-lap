@@ -216,13 +216,13 @@ function buildPinkLaptop({ open = true } = {}) {
   group.name = open ? 'PinkLaptopOpen' : 'PinkLaptopClosed';
 
   const pinkMat = new THREE.MeshStandardMaterial({
-    color: 0xe698aa,
-    metalness: 0.62,
-    roughness: 0.25,
+    color: 0xec9bb0,
+    metalness: 0.46,
+    roughness: 0.26,
   });
   const pinkTrimMat = new THREE.MeshStandardMaterial({
-    color: 0xeba8b8,
-    metalness: 0.66,
+    color: 0xf3aec0,
+    metalness: 0.50,
     roughness: 0.22,
   });
   const rubberMat = new THREE.MeshStandardMaterial({
@@ -955,21 +955,21 @@ export function buildTableProps() {
   const root = new THREE.Group();
   root.name = 'TableProps';
 
-  // Two unmistakable metallic pink / rose-gold laptops
+  // Two unmistakable metallic pink / rose-gold laptops, both unobstructed from Photo Angle
   const laptop1 = buildPinkLaptop({ open: true });
-  laptop1.position.set(-1.78, TABLE_Y, 0.92);
+  laptop1.position.set(-1.76, TABLE_Y, 0.94);
   laptop1.rotation.y = Math.PI / 2 + 0.08;
   root.add(laptop1);
 
   const laptop2 = buildPinkLaptop({ open: false });
-  laptop2.position.set(-1.72, TABLE_Y, 0.42);
-  laptop2.rotation.y = Math.PI / 2 - 0.06;
+  laptop2.position.set(-1.62, TABLE_Y, 0.46);
+  laptop2.rotation.y = Math.PI / 2 - 0.08;
   root.add(laptop2);
 
-  // Two wooden tissue boxes with tissues
+  // Two wooden tissue boxes with tissues (placed clear of the sightline to both pink laptops)
   const tissueBox1 = buildTissueBox();
-  tissueBox1.position.set(-1.28, TABLE_Y, 0.64);
-  tissueBox1.rotation.y = 0.14;
+  tissueBox1.position.set(-1.22, TABLE_Y, 0.06);
+  tissueBox1.rotation.y = 0.12;
   root.add(tissueBox1);
 
   const tissueBox2 = buildTissueBox();
@@ -988,7 +988,7 @@ export function buildTableProps() {
 
   // White power strip
   const powerStrip = buildPowerStrip();
-  powerStrip.position.set(-1.46, TABLE_Y, 0.08);
+  powerStrip.position.set(-1.54, TABLE_Y, -0.06);
   powerStrip.rotation.y = 0.08;
   root.add(powerStrip);
 
@@ -1018,6 +1018,30 @@ export function buildTableProps() {
   notepad.position.set(-1.82, TABLE_Y, 1.34);
   notepad.rotation.y = -0.12;
   root.add(notepad);
+
+  // Quiet coffee service on the open right side of the table, clear of the laptops.
+  const coffeeSet = new THREE.Group();
+  coffeeSet.name = 'CoffeeCupAndSaucer';
+  const saucerMat = new THREE.MeshStandardMaterial({ color: 0xe9e5dc, roughness: 0.3 });
+  const cupMat = new THREE.MeshPhysicalMaterial({ color: 0xf4f0e8, roughness: 0.22, clearcoat: 0.45 });
+  const coffeeMat = new THREE.MeshStandardMaterial({ color: 0x39251d, roughness: 0.24 });
+  const saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.012, 40), saucerMat);
+  saucer.position.y = 0.008;
+  coffeeSet.add(saucer);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.067, 0.052, 0.085, 32, 1, true), cupMat);
+  cup.position.y = 0.052;
+  coffeeSet.add(cup);
+  const coffee = new THREE.Mesh(new THREE.CircleGeometry(0.058, 32), coffeeMat);
+  coffee.rotation.x = -Math.PI / 2;
+  coffee.position.y = 0.095;
+  coffeeSet.add(coffee);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.009, 10, 24), cupMat);
+  handle.position.set(0.075, 0.055, 0);
+  coffeeSet.add(handle);
+  coffeeSet.position.set(0.40, TABLE_Y, 0.82);
+  coffeeSet.rotation.y = -0.22;
+  coffeeSet.traverse((part) => { if (part.isMesh) { part.castShadow = true; part.receiveShadow = true; } });
+  root.add(coffeeSet);
 
   // 3D spline cables
   root.add(buildCables());
